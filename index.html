@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Comida Peruana</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        h1 { margin-top: 0; }
+        
+        #respuesta {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d32f2f;
+            margin: 30px 0;
+            min-height: 2rem;
+            padding: 10px;
+            border: 1px dashed #ccc; /* Un borde sutil para destacar el área */
+            border-radius: 5px;
+            background-color: #fff8f8;
+        }
+
+        /* Contenedor para los botones */
+        .btn-container {
+            display: flex;
+            gap: 10px; /* Espacio entre botones */
+            justify-content: center;
+            flex-wrap: wrap; /* Para que se acomoden en celulares */
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            flex: 1; /* Para que ambos botones tengan el mismo ancho */
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #ccc !important; /* El !important asegura que se vea gris */
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Colores específicos para diferenciar */
+        #btn-criollo { background-color: #E63946; } /* Rojo */
+        #btn-criollo:hover { background-color: #C42835; }
+
+        #btn-menestra { background-color: #D97706; color: #333; } /* Amarillo/Mostaza */
+        #btn-menestra:hover { background-color: #B45309; }
+
+        #btn-mar { background-color: #0077B6; } /* Rojo */
+        #btn-mar:hover { background-color: #023E8A; }
+
+        #btn-sopas { background-color: #2A9D8F; color: #333; } /* Amarillo/Mostaza */
+        #btn-sopas:hover { background-color: #21867A; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🇵🇪 Menú del Día</h1>
+        <p>¿Qué se te antoja hoy?</p>
+        
+        <div id="respuesta">Elige una opción...</div>
+        
+        <div class="btn-container">
+            <button id="btn-criollo">Criollo</button>
+            <button id="btn-mar">Marinas</button>
+            <button id="btn-sopas">Sopas</button>
+            <button id="btn-menestra">Menestras</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Listas de datos (Arrays)
+        const listaCriollos = [
+            // --- ENTRADAS Y PIQUEOS ---
+            "Papa a la Huancaína",
+            "Causa Limeña",
+            "Anticuchos de Corazón",
+            "Papa Rellena",
+            "Solterito de Queso",
+            "Palta Rellena",
+            "Salchipapa",
+            "Yucas Fritas con Salsa Huancaína",
+            "Chicharrón de Cerdo",
+
+            // --- SOPAS ---
+            "Sopa a la Minuta",
+            "Caldo de Gallina",
+            "Aguadito de Pollo",
+            "Menestrón Peruano",
+            "Chupe de Camarones o pescado",
+            "Chilcano de Pescado",
+            "Sopa de Choros",
+            "Sancochado",
+            "Shambar",
+            "Sopa Teóloga",
+
+            // --- PLATOS DE FONDO (CARNES Y AVES) ---
+            "Lomo Saltado",
+            "Ají de Gallina",
+            "Arroz con Pollo",
+            "Seco de Res con Frijoles",
+            "Carapulcra",
+            "Chanfainita",
+            "Cau Cau",
+            "Mondonguito a la Italiana",
+            "Estofado de Pollo",
+            "Estofado de Carne",
+            "Escabeche de Pollo",
+            "Escabeche de Pescado",
+            "Pollo a la Brasa",
+            "Olluquito con Charqui",
+            "Picante de Carne",
+            "Matasquita o picante de carne",
+            "Malaya Frita",
+            "Pepián de Pavo",
+            "Pepián de Choclo",
+            "Rocoto Relleno (Versión Criolla)",
+            "Adobo de Chancho",
+            "Fricasé",
+
+            // --- ARROCES, PASTAS Y LEGUMBRES ---
+            "Tacu Tacu",
+            "Arroz Tapado",
+            "Tallarines Rojos",
+            "Tallarines Verdes",
+            "Tallarines Saltados",
+            "Tallarines amarillos",
+            "Arroz con Pato",
+            "Arroz con Mariscos",
+            "Locro de Zapallo",
+            "Frijoles con Seco de Cabrito",
+            "Pallares con Pescado Frito",
+
+            // --- MARINOS (VERSIÓN CRIOLLA) ---
+            "Jalea Mixta",
+            "Pescado a lo Macho",
+            "Sudado de Pescado",
+            "Chicharrón de Calamar",
+        ];
+
+        const listaMenestras = [
+            // Guisos de Frijoles y similares
+            "Seco de res con frijoles",
+            "Seco de cabrito con frijoles",
+            "Seco de cordero con frijoles",
+            "Frejoles a la limeña (con papada de cerdo o tocino)",
+            "Frejoles negros con patitas de cerdo",
+            "Frejoles negros con tocino y chorizo",
+            "Guiso de frijol panamito con pollo",
+            "Guiso de frijol castilla",
+            "Guiso de frijol caballero",
+            "Guiso de frijol bayo con pellejito de chancho",
+            "Guiso de frijol de palo (típico del norte)",
+            "Adobo de frijoles",
+            "Zarandaja guisada (acompañante del seco de chavelo)",
+
+            // Lentejas y Arvejas
+            "Lentejas guisadas con pescado frito",
+            "Lentejas con arroz y huevo frito",
+            "Lentejas con milanesa",
+            "Lentejas con chorizo",
+            "Guiso de arveja partida (alverjita partida)",
+            "Arvejas partidas con tocino y jamón",
+            "Sopa de lentejas",
+            "Crema de lentejas",
+
+            // Pallares (Especialidad de Ica)
+            "Pallares guisados (con pescado o seco)",
+            "Chupe de pallares verdes",
+            "Ensalada de pallares (con cebolla, tomate y limón)",
+            "Puré de pallares",
+            "Picante de pallares",
+            "Escabeche de pallares",
+
+            // Garbanzos
+            "Guiso de garbanzos con carne de res",
+            "Garbanzos con acelga",
+            "Garbanzos con patita",
+            "Adobo de garbanzos",
+            "Sopa Teóloga (lleva garbanzos entre sus granos)",
+
+            // Habas y Tarwi (Sierra)
+            "Chupe de habas",
+            "Solterito de habas (Arequipa)",
+            "Kapchi de habas (Cusco)",
+            "Habas granadas con queso",
+            "Sopa de habas con mote",
+            "Tortilla de habas",
+            "Humitas de habas",
+            "Escabeche de habas",
+            "Ají de habas",
+            "Pastel de habas",
+            "Ceviche de tarwi (o chocho)",
+            "Picante de tarwi",
+            "Escribano de tarwi",
+
+            // Sopas Contundentes (Mezclas)
+            "Shambar (Lunes de Trujillo - lleva trigo, habas, garbanzos y frijol)",
+            "Menestrón peruano (con albahaca, frijoles, habas y arvejas)",
+            "Patachi (sopa andina con trigo, frijoles y habas)",
+            "Chayro (Puno/Arequipa - lleva habas y otros granos)",
+            "Sopa de arvejas verdes frescas",
+
+            // Entradas y Guarniciones
+            "Frijol saltado",
+            "Puré de habas",
+            ];
+
+        const listaMar = [
+            // --- CEVICHES Y DERIVADOS ---
+            "Ceviche de Pescado", "Ceviche Mixto", "Ceviche de Conchas Negras", 
+            "Ceviche de Camarones", "Ceviche de Pulpo", "Ceviche de Pota", 
+            "Ceviche de Erizo", "Ceviche de Langostinos", "Ceviche de Conchas de Abanico", 
+            "Ceviche de Mercado (con chicharrón de pota)", "Ceviche de Pescado Seco", 
+            "Chinguirito (Ceviche de guitarra seca)", "Leche de Tigre", 
+            "Leche de Pantera", "Leche de Tigre al Rocoto",
+
+            // --- TIRADITOS ---
+            "Tiradito al Ají Amarillo", "Tiradito al Rocoto", "Tiradito Nikkei", 
+            "Tiradito Tricolor", "Tiradito de Lenguado",
+
+            // --- SOPAS Y CALDOS ---
+            "Parihuela", "Chupe de Camarones", "Chupe de Pescado", 
+            "Chilcano de Pescado", "Chilcano de Choros", "Sudado de Pescado", 
+            "Sudado de Cachete de Mero", "Aguadito de Mariscos", "Caldo de Choros", 
+            "Chupín de Pejesapo", "Sopa Teóloga (versión marina)",
+
+            // --- ARROCES ---
+            "Arroz con Mariscos", "Arroz Chaufa de Mariscos", "Arroz Chaufa de Pescado", 
+            "Arroz con Pescado", "Arroz con Conchas Negras", "Tacu Tacu en Salsa de Mariscos", 
+            "Tacu Tacu de Pulpa de Cangrejo", "Risotto de Mariscos",
+
+            // --- FRITURAS Y JALEAS ---
+            "Jalea Norteña", "Jalea Mixta", "Chicharrón de Pescado", 
+            "Chicharrón de Mariscos", "Chicharrón de Pota", "Chicharrón de Pulpo", 
+            "Calamar Frito", "Morena Frita", "Tempura de Langostinos",
+
+            // --- ENTRADAS Y PIQUEOS ---
+            "Choritos a la Chalaca", "Conchitas a la Parmesana", "Pulpo al Olivo", 
+            "Causa de Cangrejo", "Causa de Langostinos", "Causa de Atún", 
+            "Causa Acevichada", "Escabeche de Pescado", "Empanadas de Mariscos", 
+            "Tequeños de Mariscos", "Uñas de Cangrejo", "Brochetas de Pescado",
+
+            // --- GUISOS Y PLATOS DE FONDO ---
+            "Pescado a lo Macho", "Pescado a la Chorrillana", "Picante de Mariscos", 
+            "Ají de Mariscos", "Seco de Pescado", "Malarrabia (Piura)", 
+            "Tortilla de Raya", "Tortilla de Camarones", "Pescado al Vapor", 
+            "Pescado a la Parrilla", "Pulpo a la Parrilla", "Mataquita de Pescado", 
+            "Adobo de Pescado", "Cau Cau de Mariscos", "Tallarín Saltado de Mariscos"
+        ];
+        
+        const listaSopas = [
+            // --- CALDOS Y CHILCANOS (Ligeros / Bases) ---
+                "Chilcano de Pescado",
+                "Chilcano de Choros",
+                "Chilcano de Cangrejo",
+                "Chilcano de Espinazo",
+                "Chilcano de Pota",
+                "Chilcano de Mariscos",
+                "Caldo de Choros",
+                "Caldo de Gallina",
+
+                // --- CHUPES (Densos con leche, queso y huevo) ---
+                "Chupe de Camarones",
+                "Chupe de Pescado",
+                "Chupe de Cangrejo",
+                "Chupe de Langostinos",
+                "Chupe de Mariscos",
+                "Chupe de Habas con Mariscos",
+                "Chupe de Pescado a la Limeña",
+
+                // --- SOPAS Y AGUADITOS (Contundentes) ---
+                "Parihuela",
+                "Aguadito de Mariscos",
+                "Aguadito de Pescado",
+                "Aguadito de Calamares",
+                "Sopa de Mariscos",
+                "Sopa de Pescado",
+                "Sopa de Choro y Cangrejo",
+                "Sopa Teóloga Marina",
+                "Sopa de Pescado con Leche",
+                "Caldillo de Pescado",
+                "Sopa de Choros y Fideos",
+                "Sopa de Pescado al Estilo Chorrillano",
+                "Sopa de Cangrejo de Manglar",
+                "Sopa Criolla",
+
+                // --- CHUPINES Y SUDADOS (Técnicas de cocción con mucho jugo) ---
+                "Chupín de Pejesapo",
+                "Chupín de Mariscos",
+                "Sudado de Pescado (Norteño)",
+                "Sudado de Pescado (Limeño)",
+                "Sudado de Cachete de Mero",
+                "Sudado de Congrio",
+                "Sudado de Chita",
+                "Sudado de Tollo",
+                "Sudado de Pejesapo",
+                "Sudado de Pescado Seco (Piura)",
+                "Sudado de Raya",
+                "Pescado al Agua (Caldo rústico de pescadores)"
+        ];
+
+        // 2. Referencias al DOM
+        const btnCriollo = document.getElementById('btn-criollo');
+        const btnMenestra = document.getElementById('btn-menestra');
+        const btnMar = document.getElementById('btn-mar');
+        const btnSopas = document.getElementById('btn-sopas');
+        const respuesta = document.getElementById('respuesta');
+
+        // 3. Función Reutilizable (Recibe la lista como parámetro)
+        function sortearComida(listaDePlatos) {
+            
+            // Desactivamos AMBOS botones mientras gira
+            btnCriollo.disabled = true;
+            btnMenestra.disabled = true;
+            btnMar.disabled = true;
+            btnSopas.disabled = true;
+            
+            // Reiniciamos el estilo del texto (por si estaba verde)
+            respuesta.style.color = "#d32f2f"; 
+
+            let contador = 0;
+            const vueltasTotales = 15;
+            
+            // Animación
+            const intervalo = setInterval(() => {
+                // Elegimos un nombre al azar de la lista que recibimos
+                const indexAleatorio = Math.floor(Math.random() * listaDePlatos.length);
+                respuesta.innerText = listaDePlatos[indexAleatorio];
+                contador++;
+
+                // Condición de parada
+                if (contador >= vueltasTotales) {
+                    clearInterval(intervalo);
+                    
+                    // Elegir ganador final
+                    const ganadorIndex = Math.floor(Math.random() * listaDePlatos.length);
+                    const platoGanador = listaDePlatos[ganadorIndex];
+                    
+                    respuesta.innerText = "¡" + platoGanador + "!";
+                    respuesta.style.color = "#008000"; // Verde de éxito
+
+                    // Reactivamos los botones
+                    btnCriollo.disabled = false;
+                    btnMenestra.disabled = false;
+                    btnMar.disabled = false;
+                    btnSopas.disabled = false;
+                }
+            }, 80); // 80ms es un poco más rápido
+        }
+
+        // 4. Asignamos los eventos enviando la lista correspondiente
+        // Nota: Usamos una función flecha () => para poder pasar argumentos
+        btnCriollo.addEventListener('click', () => sortearComida(listaCriollos));
+        btnMenestra.addEventListener('click', () => sortearComida(listaMenestras));
+        btnMar.addEventListener('click', () => sortearComida(listaMar));
+        btnSopas.addEventListener('click', () => sortearComida(listaSopas));
+
+    </script>
+</body>
+</html>
